@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f4efe4;
+  --paper: #fffaf2;
+  --ink: #243126;
+  --muted: #5d6b5f;
+  --forest: #234233;
+  --sage: #6d8b70;
+  --leaf: #3f6b4d;
+  --clay: #c46b4a;
+  --line: #e2d8c6;
+  --claimed: #8a5a4a;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-forest: var(--forest);
+  --color-sage: var(--sage);
+  --color-leaf: var(--leaf);
+  --color-clay: var(--clay);
+  --color-line: var(--line);
+  --color-claimed: var(--claimed);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, #efe4cf 0%, transparent 55%),
+    radial-gradient(900px 400px at 100% 0%, #e7efe4 0%, transparent 50%),
+    var(--cream);
+  color: var(--ink);
+  font-family: var(--font-sans), "Segoe UI", sans-serif;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+img {
+  max-width: 100%;
+}
+
+.display {
+  font-family: var(--font-display), Georgia, serif;
+}
