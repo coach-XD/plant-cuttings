@@ -10,6 +10,7 @@ export type PlantPhoto = {
 export type PublicPlant = {
   id: string;
   name: string;
+  scientificName: string;
   description: string;
   cuttingLimit: number | null;
   requestCount: number;

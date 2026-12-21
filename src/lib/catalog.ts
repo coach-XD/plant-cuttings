@@ -9,6 +9,7 @@ import { MAX_PHOTOS_PER_PLANT } from "./types";
 type PlantRow = {
   id: string;
   name: string;
+  scientific_name: string;
   description: string;
   cutting_limit: number | null;
   visible: boolean;
@@ -67,6 +68,7 @@ function toPublic(row: PlantRow, photos: PlantPhoto[]): PublicPlant {
   return {
     id: row.id,
     name: row.name,
+    scientificName: row.scientific_name ?? "",
     description: row.description,
     cuttingLimit: row.cutting_limit,
     requestCount,
@@ -77,7 +79,7 @@ function toPublic(row: PlantRow, photos: PlantPhoto[]): PublicPlant {
 }
 
 const plantSelect = `
-  select p.id, p.name, p.description, p.cutting_limit, p.visible, p.is_sample,
+  select p.id, p.name, p.scientific_name, p.description, p.cutting_limit, p.visible, p.is_sample,
          coalesce(count(ri.id), 0) as request_count
   from plants p
   left join request_items ri on ri.plant_id = p.id
@@ -131,15 +133,16 @@ export async function getPhotoBytes(
 
 export async function createPlant(input: {
   name: string;
+  scientificName: string;
   description: string;
   cuttingLimit: number | null;
   visible: boolean;
 }): Promise<string> {
   const id = randomUUID();
   await sql(
-    `insert into plants (id, name, description, cutting_limit, visible)
-     values ($1, $2, $3, $4, $5)`,
-    [id, input.name, input.description, input.cuttingLimit, input.visible],
+    `insert into plants (id, name, scientific_name, description, cutting_limit, visible)
+     values ($1, $2, $3, $4, $5, $6)`,
+    [id, input.name, input.scientificName, input.description, input.cuttingLimit, input.visible],
   );
   return id;
 }
@@ -148,6 +151,7 @@ export async function updatePlant(
   id: string,
   input: {
     name: string;
+    scientificName: string;
     description: string;
     cuttingLimit: number | null;
     visible: boolean;
@@ -155,10 +159,10 @@ export async function updatePlant(
 ): Promise<boolean> {
   const rows = await sql<{ id: string }>(
     `update plants
-     set name = $2, description = $3, cutting_limit = $4, visible = $5, updated_at = now()
+     set name = $2, scientific_name = $3, description = $4, cutting_limit = $5, visible = $6, updated_at = now()
      where id = $1
      returning id`,
-    [id, input.name, input.description, input.cuttingLimit, input.visible],
+    [id, input.name, input.scientificName, input.description, input.cuttingLimit, input.visible],
   );
   return rows.length > 0;
 }
@@ -391,6 +395,7 @@ export async function deleteSampleData(): Promise<void> {
 const SAMPLE_PLANTS: {
   id: string;
   name: string;
+  scientificName: string;
   description: string;
   cuttingLimit: number | null;
   photos: string[];
@@ -398,6 +403,7 @@ const SAMPLE_PLANTS: {
   {
     id: "11111111-1111-4111-8111-111111111111",
     name: "Monstera deliciosa",
+    scientificName: "Monstera deliciosa",
     description: "Easy to root in water. Prefers bright, indirect light.",
     cuttingLimit: null,
     photos: ["monstera-1.jpg", "monstera-2.jpg"],
@@ -405,6 +411,7 @@ const SAMPLE_PLANTS: {
   {
     id: "22222222-2222-4222-8222-222222222222",
     name: "Marble Queen pothos",
+    scientificName: "Epipremnum aureum 'Marble Queen'",
     description: "Take a 2-node cutting. Keep the soil lightly moist.",
     cuttingLimit: 2,
     photos: ["pothos-1.jpg", "pothos-2.jpg"],
@@ -412,6 +419,7 @@ const SAMPLE_PLANTS: {
   {
     id: "33333333-3333-4333-8333-333333333333",
     name: "String of pearls",
+    scientificName: "Curio rowleyanus",
     description: "Let cuttings callus overnight before planting.",
     cuttingLimit: 1,
     photos: ["pearls-1.jpg", "pearls-2.jpg"],
@@ -419,6 +427,7 @@ const SAMPLE_PLANTS: {
   {
     id: "44444444-4444-4444-8444-444444444444",
     name: "Snake plant",
+    scientificName: "Dracaena trifasciata",
     description: "Very forgiving. Water sparingly after the cutting roots.",
     cuttingLimit: null,
     photos: ["snake-1.jpg"],
@@ -426,6 +435,7 @@ const SAMPLE_PLANTS: {
   {
     id: "55555555-5555-4555-8555-555555555555",
     name: "Fiddle leaf fig",
+    scientificName: "Ficus lyrata",
     description: "Needs a warm spot and steady light while rooting.",
     cuttingLimit: 3,
     photos: ["fiddle-1.jpg"],
@@ -433,6 +443,7 @@ const SAMPLE_PLANTS: {
   {
     id: "66666666-6666-4666-8666-666666666666",
     name: "ZZ plant",
+    scientificName: "Zamioculcas zamiifolia",
     description: "Slow to root, then almost impossible to kill.",
     cuttingLimit: null,
     photos: ["zz-1.jpg"],
@@ -440,6 +451,7 @@ const SAMPLE_PLANTS: {
   {
     id: "77777777-7777-4777-8777-777777777777",
     name: "Philodendron Brasil",
+    scientificName: "Philodendron hederaceum 'Brasil'",
     description: "Fast grower. A short vine cutting roots quickly in water.",
     cuttingLimit: 4,
     photos: ["brasil-1.jpg"],
@@ -462,9 +474,9 @@ async function seedIfEmpty(): Promise<void> {
 
   for (const plant of SAMPLE_PLANTS) {
     await sql(
-      `insert into plants (id, name, description, cutting_limit, visible, is_sample)
-       values ($1, $2, $3, $4, true, true)`,
-      [plant.id, plant.name, plant.description, plant.cuttingLimit],
+      `insert into plants (id, name, scientific_name, description, cutting_limit, visible, is_sample)
+       values ($1, $2, $3, $4, $5, true, true)`,
+      [plant.id, plant.name, plant.scientificName, plant.description, plant.cuttingLimit],
     );
     for (const [index, file] of plant.photos.entries()) {
       const raw = await readFile(path.join(process.cwd(), "seed/photos", file));

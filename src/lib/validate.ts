@@ -10,6 +10,11 @@ export function cleanNote(value: unknown, max = 400): string {
   return value.trim().slice(0, max);
 }
 
+export function cleanScientificName(value: unknown, max = 120): string {
+  if (typeof value !== "string") return "";
+  return value.trim().replace(/\s+/g, " ").slice(0, max);
+}
+
 export function parseLimit(value: unknown): number | null | undefined {
   if (value === null || value === undefined || value === "") return null;
   const n = typeof value === "number" ? value : Number.parseInt(String(value), 10);

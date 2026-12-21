@@ -1,6 +1,6 @@
 import { isAdminRequest, unauthorized } from "@/lib/auth";
 import { deletePlant, updatePlant } from "@/lib/catalog";
-import { cleanName, cleanNote, isUuid, parseLimit } from "@/lib/validate";
+import { cleanName, cleanNote, cleanScientificName, isUuid, parseLimit } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +16,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   const data = body as {
     name?: unknown;
+    scientificName?: unknown;
     description?: unknown;
     cuttingLimit?: unknown;
     visible?: unknown;
@@ -28,6 +29,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   const ok = await updatePlant(id, {
     name,
+    scientificName: cleanScientificName(data.scientificName),
     description: cleanNote(data.description, 600),
     cuttingLimit,
     visible: data.visible !== false,

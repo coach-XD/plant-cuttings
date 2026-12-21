@@ -5,6 +5,7 @@ import { useEffect, useId, useRef } from "react";
 type ModalProps = {
   open: boolean;
   title: string;
+  subtitle?: string;
   onClose: () => void;
   children: React.ReactNode;
   wide?: boolean;
@@ -44,7 +45,7 @@ function unlockBody() {
   }
 }
 
-export function Modal({ open, title, onClose, children, wide, footer }: ModalProps) {
+export function Modal({ open, title, subtitle, onClose, children, wide, footer }: ModalProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -93,9 +94,12 @@ export function Modal({ open, title, onClose, children, wide, footer }: ModalPro
         }`}
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
-          <h2 id={titleId} className="display text-xl text-forest">
-            {title}
-          </h2>
+          <div className="min-w-0">
+            <h2 id={titleId} className="display text-xl text-forest">
+              {title}
+            </h2>
+            {subtitle ? <p className="mt-0.5 truncate text-sm italic text-muted">{subtitle}</p> : null}
+          </div>
           <button
             type="button"
             onClick={onClose}

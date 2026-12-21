@@ -64,7 +64,11 @@ export function FriendApp() {
     return plants.filter((plant) => {
       if (hideClaimed && plant.claimed) return false;
       if (!q) return true;
-      return plant.name.toLowerCase().includes(q) || plant.description.toLowerCase().includes(q);
+      return (
+        plant.name.toLowerCase().includes(q) ||
+        (plant.scientificName ?? "").toLowerCase().includes(q) ||
+        plant.description.toLowerCase().includes(q)
+      );
     });
   }, [plants, query, hideClaimed]);
 
@@ -237,6 +241,7 @@ export function FriendApp() {
       <Modal
         open={Boolean(detail)}
         title={detail?.name ?? "Plant"}
+        subtitle={detail?.scientificName || undefined}
         onClose={() => setDetailId(null)}
         wide
         footer={

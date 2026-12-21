@@ -24,6 +24,9 @@ async function main() {
   assert(plants.data.plants.length >= 5, "sample plants should be seeded");
   const pearls = plants.data.plants.find((p) => p.name === "String of pearls");
   assert(pearls?.claimed === true, "sample claimed plant should show claimed");
+  assert(pearls?.scientificName === "Curio rowleyanus", "sample plants include scientific names");
+  const monstera = plants.data.plants.find((p) => p.name === "Monstera deliciosa");
+  assert(typeof monstera?.scientificName === "string", "scientificName is present on public plants");
 
   const denied = await json("/api/admin/plants");
   assert(denied.res.status === 401, "admin plants require login");
@@ -58,6 +61,7 @@ async function main() {
     headers: adminHeaders,
     body: JSON.stringify({
       name: "Test fern",
+      scientificName: "Nephrolepis exaltata",
       description: "E2E plant",
       cuttingLimit: 1,
       visible: true,
@@ -65,6 +69,18 @@ async function main() {
   });
   assert(created.res.ok && created.data.id, "admin can add a plant");
   const plantId = created.data.id;
+  const listedCreated = await json("/api/admin/plants", { headers: { cookie } });
+  const createdPlant = listedCreated.data.plants.find((p) => p.id === plantId);
+  assert(createdPlant?.scientificName === "Nephrolepis exaltata", "admin can save a scientific name");
+  const unnamed = await json("/api/admin/plants", {
+    method: "POST",
+    headers: adminHeaders,
+    body: JSON.stringify({ name: "No latin name", cuttingLimit: null, visible: true }),
+  });
+  assert(unnamed.res.ok && unnamed.data.id, "scientific name stays optional");
+  const unnamedListed = (await json("/api/plants")).data.plants.find((p) => p.id === unnamed.data.id);
+  assert(unnamedListed?.scientificName === "", "missing scientific name is stored as empty");
+  await json(`/api/admin/plants/${unnamed.data.id}`, { method: "DELETE", headers: { cookie } });
 
   const photo = await readFile("seed/photos/zz-1.jpg");
   const form = new FormData();

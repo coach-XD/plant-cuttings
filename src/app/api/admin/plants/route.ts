@@ -1,6 +1,6 @@
 import { isAdminRequest, unauthorized } from "@/lib/auth";
 import { createPlant, listAdminPlants } from "@/lib/catalog";
-import { cleanName, cleanNote, parseLimit } from "@/lib/validate";
+import { cleanName, cleanNote, cleanScientificName, parseLimit } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
   }
   const data = body as {
     name?: unknown;
+    scientificName?: unknown;
     description?: unknown;
     cuttingLimit?: unknown;
     visible?: unknown;
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
   }
   const id = await createPlant({
     name,
+    scientificName: cleanScientificName(data.scientificName),
     description: cleanNote(data.description, 600),
     cuttingLimit,
     visible: data.visible !== false,

@@ -9,12 +9,13 @@ import { MAX_PHOTOS_PER_PLANT } from "@/lib/types";
 type Draft = {
   id?: string;
   name: string;
+  scientificName: string;
   description: string;
   cuttingLimit: string;
   visible: boolean;
 };
 
-const emptyDraft: Draft = { name: "", description: "", cuttingLimit: "", visible: true };
+const emptyDraft: Draft = { name: "", scientificName: "", description: "", cuttingLimit: "", visible: true };
 
 export function AdminApp() {
   const [checking, setChecking] = useState(true);
@@ -63,7 +64,9 @@ export function AdminApp() {
     if (!q) return plants;
     return plants.filter(
       (plant) =>
-        plant.name.toLowerCase().includes(q) || plant.description.toLowerCase().includes(q),
+        plant.name.toLowerCase().includes(q) ||
+        (plant.scientificName ?? "").toLowerCase().includes(q) ||
+        plant.description.toLowerCase().includes(q),
     );
   }, [plants, query]);
 
@@ -99,6 +102,7 @@ export function AdminApp() {
     setDraft({
       id: plant.id,
       name: plant.name,
+      scientificName: plant.scientificName,
       description: plant.description,
       cuttingLimit: plant.cuttingLimit == null ? "" : String(plant.cuttingLimit),
       visible: plant.visible,
@@ -135,6 +139,7 @@ export function AdminApp() {
     try {
       const payload = {
         name: draft.name,
+        scientificName: draft.scientificName,
         description: draft.description,
         cuttingLimit: draft.cuttingLimit.trim() === "" ? null : Number(draft.cuttingLimit),
         visible: draft.visible,
@@ -387,6 +392,15 @@ export function AdminApp() {
           <input
             value={draft.name}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            className="mt-1 w-full rounded-2xl border border-line bg-cream px-3 py-2 outline-none"
+          />
+        </label>
+        <label className="mt-3 block text-sm">
+          Scientific name
+          <input
+            value={draft.scientificName}
+            onChange={(e) => setDraft({ ...draft, scientificName: e.target.value })}
+            placeholder="Monstera deliciosa"
             className="mt-1 w-full rounded-2xl border border-line bg-cream px-3 py-2 outline-none"
           />
         </label>
