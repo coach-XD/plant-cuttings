@@ -4,8 +4,12 @@ import { listAdminPlants, listRequests } from "@/lib/catalog";
 export const dynamic = "force-dynamic";
 
 function csvEscape(value: string): string {
-  if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
-  return value;
+  let cell = value.replace(/\r/g, " ");
+  if (/^[=+\-@\t\r]/.test(value)) {
+    cell = `'${cell}`;
+  }
+  if (/[",\n]/.test(cell)) return `"${cell.replace(/"/g, '""')}"`;
+  return cell;
 }
 
 export async function GET(request: Request) {

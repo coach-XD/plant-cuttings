@@ -1,9 +1,18 @@
 import { submitRequest } from "@/lib/catalog";
+import { clientKeyFromRequest, consumeRequestAttempt } from "@/lib/rate-limit";
 import { cleanName, cleanNote, isUuid } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const allowed = await consumeRequestAttempt(clientKeyFromRequest(request));
+  if (!allowed) {
+    return Response.json(
+      { error: "Too many cutting requests from this device. Please wait a few minutes and try again." },
+      { status: 429, headers: { "retry-after": "900" } },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

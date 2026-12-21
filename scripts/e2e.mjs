@@ -128,8 +128,44 @@ async function main() {
   const listed = await json("/api/admin/requests", { headers: { cookie } });
   assert(listed.res.ok && listed.data.requests.length >= 3, "admin can list requests");
 
+  const formulaPlant = await json("/api/admin/plants", {
+    method: "POST",
+    headers: adminHeaders,
+    body: JSON.stringify({ name: "Formula plant", cuttingLimit: null, visible: true }),
+  });
+  const formula = await json("/api/requests", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      friendName: "=1+1",
+      note: "@SUM(A1)",
+      plantIds: [formulaPlant.data.id],
+    }),
+  });
+  assert(formula.res.ok, "formula-like request can still be stored");
+  const csv = await fetch(base + "/api/admin/export", { headers: { cookie } });
+  const csvText = await csv.text();
+  assert(csv.ok, "admin can export csv");
+  assert(csvText.includes("'=1+1"), "csv neutralizes formula names");
+  assert(csvText.includes("'@SUM(A1)"), "csv neutralizes formula notes");
+
+  let limited = false;
+  for (let i = 0; i < 8; i += 1) {
+    const attempt = await json("/api/requests", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ friendName: `Limiter ${i}`, plantIds: [formulaPlant.data.id] }),
+    });
+    if (attempt.res.status === 429) {
+      limited = true;
+      break;
+    }
+  }
+  assert(limited, "public request endpoint rate limits repeated submissions");
+
   await json(`/api/admin/plants/${plantId}`, { method: "DELETE", headers: { cookie } });
   await json(`/api/admin/plants/${raceId}`, { method: "DELETE", headers: { cookie } });
+  await json(`/api/admin/plants/${formulaPlant.data.id}`, { method: "DELETE", headers: { cookie } });
 
   console.log("e2e: all checks passed");
 }
