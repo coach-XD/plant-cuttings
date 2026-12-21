@@ -39,7 +39,8 @@ async function main() {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ password: "wrong-password" }),
   });
-  assert(bad.res.status === 401, "wrong password is rejected");
+  assert(bad.res.status === 401, "wrong PIN is rejected");
+  assert(password.length === 4, "local admin PIN is 4 digits");
 
   const login = await fetch(base + "/api/admin/login", {
     method: "POST",

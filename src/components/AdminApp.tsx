@@ -233,13 +233,19 @@ export function AdminApp() {
         <form onSubmit={login} className="w-full rounded-3xl border border-line bg-paper p-6">
           <p className="text-sm uppercase tracking-[0.18em] text-sage">Sam only</p>
           <h1 className="display mt-1 text-3xl text-forest">Admin</h1>
-          <p className="mt-2 text-sm text-muted">Enter the admin password to manage plants and requests.</p>
+          <p className="mt-2 text-sm text-muted">Enter the 4-digit admin PIN to manage plants and requests.</p>
+          <label htmlFor="admin-pin" className="mt-4 block text-sm text-forest">
+            Admin PIN
+          </label>
           <input
+            id="admin-pin"
             type="password"
+            inputMode="numeric"
+            autoComplete="one-time-code"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-4 w-full rounded-2xl border border-line bg-cream px-3 py-3 outline-none"
-            placeholder="Admin password"
+            className="mt-2 w-full rounded-2xl border border-line bg-cream px-3 py-3 outline-none"
+            placeholder="Admin PIN"
             autoFocus
           />
           {loginError ? <p className="mt-2 text-sm text-clay">{loginError}</p> : null}

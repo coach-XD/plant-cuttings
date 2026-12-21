@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   const expected = await adminPassword();
   if (!expected) {
     return Response.json(
-      { error: "Admin password is not configured yet. Copy it from the Secrets card after publish." },
+      { error: "Admin PIN is not configured yet. Set it from the Secrets card after publish." },
       { status: 503 },
     );
   }
@@ -19,13 +19,13 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ error: "Enter the admin password" }, { status: 400 });
+    return Response.json({ error: "Enter the admin PIN" }, { status: 400 });
   }
   const password = typeof (body as { password?: unknown }).password === "string"
     ? (body as { password: string }).password
     : "";
   if (!passwordsMatch(password, expected)) {
-    return Response.json({ error: "That password did not match" }, { status: 401 });
+    return Response.json({ error: "That PIN did not match" }, { status: 401 });
   }
   const cookie = await createSessionCookie();
   return Response.json(

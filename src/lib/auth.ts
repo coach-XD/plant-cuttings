@@ -17,7 +17,7 @@ async function localFallbackPassword(): Promise<string> {
   } catch {
     // create below
   }
-  const generated = randomBytes(9).toString("base64url");
+  const generated = String(randomBytes(2).readUInt16BE(0) % 10000).padStart(4, "0");
   await writeFile(".local-admin-password", generated + "\n", { mode: 0o600 });
   return generated;
 }
